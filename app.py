@@ -1,4 +1,5 @@
 import streamlit as st
+from pathlib import Path
 
 from utils.data_loader import load_data
 from utils.analytics import get_summary
@@ -27,13 +28,32 @@ use_sample_data = st.checkbox(
     help="Load the built-in sample CSV so the app shows demo data immediately."
 )
 
+print("use_sample_data",use_sample_data)
+
 if uploaded_file:
-    df = load_data(uploaded_file)
+    try:
+        df = load_data(uploaded_file)
+    except ValueError as exc:
+        st.error(str(exc))
+        st.stop()
 elif use_sample_data:
-    df = load_data("data/sample_sales.csv")
-    st.info("Using the built-in sample dataset. Upload your own file to analyze custom data.")
+    sample_path = Path(__file__).resolve().parent / "data" / "sample_sales.csv"
+    if sample_path.exists():
+        try:
+            df = load_data(sample_path)
+            st.info("Using the built-in sample dataset. Upload your own file to analyze custom data.")
+        except ValueError as exc:
+            st.error(f"Unable to load the sample dataset: {exc}")
+            st.stop()
+    else:
+        st.warning("Built-in sample dataset is unavailable. Upload a CSV/Excel file instead.")
+        st.stop()
 else:
     st.warning("Upload a CSV/Excel file or enable the sample dataset checkbox.")
+    st.stop()
+
+if df is None or df.empty or df.columns.empty:
+    st.warning("Loaded file does not contain usable data. Please upload a valid CSV/Excel file.")
     st.stop()
 
 st.subheader("Dataset Preview")
