@@ -21,6 +21,7 @@ uploaded_file = st.file_uploader(
     "Upload CSV or Excel File",
     type=["csv", "xlsx"]
 )
+print("uploaded_file",uploaded_file)
 
 use_sample_data = st.checkbox(
     "Use sample dataset",
